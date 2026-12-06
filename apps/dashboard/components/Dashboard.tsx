@@ -118,11 +118,17 @@ function DashboardInner() {
   // realtime: RLS means only an owner with TOTP receives these events
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
+    // Cleanup can run before setAuth() resolves (React StrictMode mounts effects twice in dev).
+    // Without this flag the first channel is never removed, and supabase.channel() hands the
+    // already-subscribed channel back on the second run, so .on() throws. A per-mount topic
+    // name also keeps two mounts from ever sharing one channel.
+    let cancelled = false;
     let channel: ReturnType<typeof supabase.channel> | null = null;
     (async () => {
       await supabase.realtime.setAuth();
+      if (cancelled) return;
       channel = supabase
-        .channel("registrations-live")
+        .channel(`registrations-live-${crypto.randomUUID()}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "registrations" }, (payload) => {
           const p = payload.new as Person;
           setFeed((cur) => [{ ...p, _new: true }, ...cur.filter((x) => x.id !== p.id).map((x) => ({ ...x, _new: false }))].slice(0, 12));
@@ -136,6 +142,8 @@ function DashboardInner() {
         .subscribe();
     })();
     return () => {
+      cancelled = true;
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
       if (channel) void supabase.removeChannel(channel);
     };
   }, [supabase, loadStats]);

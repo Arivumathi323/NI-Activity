@@ -65,7 +65,7 @@ export function DistrictTable({ stateId, stateName, refreshKey }: { stateId: num
   }
 
   const th = (k: SortKey, label: string) => (
-    <th className="cursor-pointer select-none px-3 py-2 text-right font-semibold first:text-left" onClick={() => setSort((s) => ({ k, dir: s.k === k ? (s.dir === 1 ? -1 : 1) : k === "name" ? 1 : -1 }))}>
+    <th key={k} className="cursor-pointer select-none px-3 py-2 text-right font-semibold first:text-left" onClick={() => setSort((s) => ({ k, dir: s.k === k ? (s.dir === 1 ? -1 : 1) : k === "name" ? 1 : -1 }))}>
       {label}
       {sort.k === k ? (sort.dir === 1 ? " ↑" : " ↓") : ""}
     </th>
