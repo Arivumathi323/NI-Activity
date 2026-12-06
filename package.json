@@ -1,0 +1,28 @@
+{
+  "name": "nis-activity",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "dev:register": "npm run dev -w @nis-activity/register",
+    "dev:dashboard": "npm run dev -w @nis-activity/dashboard",
+    "build": "npm run build -w @nis-activity/register && npm run build -w @nis-activity/dashboard",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node --test \"packages/shared/test/*.test.ts\" \"apps/register/test/*.test.ts\" \"apps/dashboard/test/*.test.ts\"",
+    "test:db": "node supabase/seed/demo_data.ts && node --test supabase/tests/db.test.ts",
+    "test:security": "node --env-file-if-exists=supabase/tests/.env --test supabase/tests/anon_access.test.ts",
+    "db:bundle": "node scripts/bundle-sql.ts",
+    "seed:demo": "node supabase/seed/demo_data.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  }
+}

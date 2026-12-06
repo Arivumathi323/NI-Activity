@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --color-herb-50: #eef6f0;
+  --color-herb-100: #d5eadb;
+  --color-herb-200: #a9d3b6;
+  --color-herb-500: #2f7a4a;
+  --color-herb-600: #236239;
+  --color-herb-700: #1b4d2d;
+  --color-herb-800: #143b22;
+  --color-herb-900: #0d2817;
+  --color-ivory: #fbf8f0;
+  --color-ivory-dark: #f3ecdb;
+  --color-gold: #c39a2b;
+  --color-gold-light: #ecd9a0;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Tamil", "Latha", sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-ivory);
+  color: #1d2a21;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Tamil script needs a little more line height */
+:lang(ta) {
+  line-height: 1.7;
+}

@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-herb-50: #eef6f0;
+  --color-herb-100: #d5eadb;
+  --color-herb-200: #a9d3b6;
+  --color-herb-300: #7cbd92;
+  --color-herb-400: #52a571;
+  --color-herb-500: #2f7a4a;
+  --color-herb-600: #236239;
+  --color-herb-700: #1b4d2d;
+  --color-herb-800: #143b22;
+  --color-herb-900: #0d2817;
+  --color-gold: #c39a2b;
+  --color-gold-light: #ecd9a0;
+  --color-ink-950: #0a110d;
+  --color-ink-900: #101a14;
+  --color-ink-850: #14211a;
+  --color-ink-800: #1a2a21;
+  --color-ink-700: #26392e;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Tamil", sans-serif;
+}
+
+:root {
+  --chart-series: #236239;
+  --chart-accent: #a8801c;
+  --chart-grid: #e3e8e4;
+  --chart-text: #3c4a41;
+  --chart-surface: #ffffff;
+}
+.dark {
+  --chart-series: #5fbf85;
+  --chart-accent: #e0bb52;
+  --chart-grid: #26392e;
+  --chart-text: #a9bcb0;
+  --chart-surface: #14211a;
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 dark:bg-ink-950 dark:text-slate-100;
+}
+
+.card {
+  @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-ink-700 dark:bg-ink-850;
+}
+
+/* presentation mode: blurred photos */
+.blur-sensitive {
+  filter: blur(12px);
+  transition: filter 0.2s;
+}
+.blur-sensitive:hover,
+.blur-sensitive[data-revealed="true"] {
+  filter: none;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+    background-color: rgba(195, 154, 43, 0.35);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0);
+    background-color: rgba(195, 154, 43, 0.25);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.feed-new {
+  animation: slide-in 2.4s ease-out;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(95, 191, 133, 0.7); }
+  100% { box-shadow: 0 0 0 10px rgba(95, 191, 133, 0); }
+}
+.live-dot {
+  animation: pulse-ring 1.6s infinite;
+}
