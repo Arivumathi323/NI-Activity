@@ -85,11 +85,20 @@ async function groqRound(messages: Msg[], onText: (t: string) => void, signal: A
       if (!l.startsWith("data:")) continue;
       const data = l.slice(5).trim();
       if (data === "[DONE]") continue;
-      let chunk: { choices?: { delta?: { content?: string; tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[] } }[] };
+      let chunk: {
+        error?: { message?: string; code?: string };
+        choices?: { delta?: { content?: string; tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[] } }[];
+      };
       try {
         chunk = JSON.parse(data);
       } catch {
         continue;
+      }
+      // Groq reports mid-stream failures (e.g. tool-call validation) as an error chunk on an
+      // HTTP 200 stream. Ignoring it would end the reply silently with no text.
+      if (chunk.error) {
+        const failed = chunk.error.code === "tool_use_failed" || /tool call validation/i.test(chunk.error.message ?? "");
+        throw new Error(`groq stream error${failed ? " tool_use_failed" : ""}`);
       }
       const delta = chunk.choices?.[0]?.delta;
       if (!delta) continue;
@@ -130,7 +139,15 @@ export async function POST(req: NextRequest) {
       const signal = AbortSignal.any([req.signal, AbortSignal.timeout(55_000)]);
       try {
         for (let round = 0; round < 5; round++) {
-          const { content, toolCalls } = await groqRound(messages, (t) => send({ type: "text", delta: t }), signal);
+          let roundResult: Awaited<ReturnType<typeof groqRound>>;
+          try {
+            roundResult = await groqRound(messages, (t) => send({ type: "text", delta: t }), signal);
+          } catch (e) {
+            // A malformed tool call is usually a one-off; retry the round once before giving up.
+            if (!(e instanceof Error && e.message.includes("tool_use_failed"))) throw e;
+            roundResult = await groqRound(messages, (t) => send({ type: "text", delta: t }), signal);
+          }
+          const { content, toolCalls } = roundResult;
           if (!toolCalls.length) break;
           messages.push({ role: "assistant", content: content || null, tool_calls: toolCalls });
           for (const call of toolCalls) {
@@ -161,7 +178,12 @@ export async function POST(req: NextRequest) {
           if (round === 4) send({ type: "text", delta: "\n(Stopped after too many steps.)" });
         }
       } catch (e) {
-        const msg = e instanceof Error && e.message.includes("tool_use_failed") ? "I couldn't work out the right query. Please rephrase." : "The AI service is unavailable right now.";
+        const m = e instanceof Error ? e.message : "";
+        const msg = m.includes("tool_use_failed")
+          ? "I couldn't work out the right query. Please rephrase."
+          : m.startsWith("groq 429")
+            ? "Too many questions in a short time (AI free-plan limit). Please wait a minute and try again."
+            : "The AI service is unavailable right now.";
         send({ type: "error", message: msg });
       } finally {
         // Audit: question, tools and row counts only (never the rows).

@@ -60,9 +60,25 @@ const stateProp = { type: "string", description: "State name as the user typed i
 const districtProp = { type: "string", description: "District or city name as typed (e.g. Madras, Trichy, Nellai, மதுரை); fuzzy-matched" };
 const talukProp = { type: "string", description: "Taluk or village name" };
 
+// Groq validates tool-call arguments against this schema, and models such as gpt-oss fill
+// unused optional fields with null. Without null allowed, Groq aborts the stream with
+// "tool call validation failed". Zod (opt() above) already treats null as "not set".
+const nullable = (schema: unknown): unknown => {
+  const s = schema as { type?: string; enum?: unknown[] };
+  if (typeof s.type !== "string") return schema;
+  return { ...s, type: [s.type, "null"], ...(s.enum ? { enum: [...s.enum, null] } : {}) };
+};
 const fn = (name: string, description: string, properties: Record<string, unknown>, required: string[] = []) => ({
   type: "function" as const,
-  function: { name, description, parameters: { type: "object", properties, required } },
+  function: {
+    name,
+    description,
+    parameters: {
+      type: "object",
+      properties: Object.fromEntries(Object.entries(properties).map(([k, v]) => [k, required.includes(k) ? v : nullable(v)])),
+      required,
+    },
+  },
 });
 
 export const toolDefinitions = [
