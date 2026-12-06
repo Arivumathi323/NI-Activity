@@ -85,7 +85,7 @@ git-ignored.
 | register | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare |
 | register | `RATE_LIMIT_MAX` | optional, default 5 per IP per 10 min |
 | dashboard | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | needed in the browser for login + Realtime |
-| dashboard | `GROQ_API_KEY`, `GROQ_MODEL` | server-only; any current Groq model with tool calling (e.g. `llama-3.3-70b-versatile`, check console.groq.com/docs/models) |
+| dashboard | `GROQ_API_KEY`, `GROQ_MODEL` | server-only; any current Groq model with tool calling (tested: `openai/gpt-oss-120b`; Groq retires models, so check console.groq.com/docs/models if chat says the model does not exist) |
 | dashboard | `NEXT_PUBLIC_REGISTER_URL` | used by the `/qr` page |
 
 ## 2. Run locally
