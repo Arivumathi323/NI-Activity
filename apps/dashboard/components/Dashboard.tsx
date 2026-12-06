@@ -71,7 +71,9 @@ function DashboardInner() {
   const [dark, setDark] = useState(true);
   const [cleanupMsg, setCleanupMsg] = useState<string | null>(null);
 
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
 
   const stateMap = useMemo(() => new Map(states.map((s) => [s.id, s])), [states]);
   const districtMap = useMemo(() => new Map(districts.map((d) => [d.id, d])), [districts]);

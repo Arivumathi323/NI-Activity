@@ -37,7 +37,11 @@ export function ChatPanel({
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
+  // Braces matter: scroll methods return a Promise in newer browsers, and an effect must
+  // return nothing or a cleanup function.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs]);
 
   async function ask(question: string) {
     const q = question.trim();
